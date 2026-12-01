@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uriti Family Tree</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fdfaf6; }
+        h1, h2 { font-family: 'Playfair Display', serif; }
+        .node circle { stroke-width: 2px; }
+        .link { fill: none; stroke: #d1d5db; stroke-width: 2px; }
+        .floating-toolbar { position: fixed; bottom: 20px; right: 20px; z-index: 50; }
+        .detail-panel { position: fixed; top: 0; right: -400px; width: 400px; height: 100%; background: white; box-shadow: -5px 0 15px rgba(0,0,0,0.1); z-index: 100; transition: right 0.3s ease; }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <header class="p-6 bg-white border-b border-gray-200">
+        <h1 class="text-3xl text-gray-800">Uriti Family Tree</h1>
+        <p class="text-gray-600">Venkata Swami & Punyavathi Family | Five Generations</p>
+    </header>
+
+    <div id="tree-container" class="w-full h-screen"></div>
+
+    <div class="floating-toolbar flex flex-col gap-2">
+        <button id="zoom-in" class="bg-white p-2 rounded shadow">+</button>
+        <button id="zoom-out" class="bg-white p-2 rounded shadow">-</button>
+        <button id="reset" class="bg-white p-2 rounded shadow">Reset</button>
+    </div>
+
+    <div id="detail-panel" class="detail-panel p-6">
+        <button id="close-panel" class="mb-4 text-gray-500">Close</button>
+        <div id="panel-content"></div>
+    </div>
+
+    <script>
+        const familyData = {
+            name: "Venkata Swami & Punyavathi",
+            gen: 1,
+            branch: "Root",
+            children: [
+                {
+                    name: "Uriti Laxmi Narayana",
+                    spouse: "Uriti Laxmi",
+                    gen: 2,
+                    branch: "Laxmi Narayana",
+                    children: [
+                        { name: "Rajani", spouse: "Muralidhar (Alludu Garu)", gen: 3, branch: "Laxmi Narayana", children: [
+                            { name: "Manvitha", spouse: "Chandu (Alludu Garu)", gen: 4, branch: "Laxmi Narayana", children: [
+                                { name: "Veda Vikyath", gen: 5, branch: "Laxmi Narayana" },
+                                { name: "Baby Manvitha", gen: 5, branch: "Laxmi Narayana" }
+                            ]},
+                            { name: "Charitha", gen: 4, branch: "Laxmi Narayana" }
+                        ]},
+                        { name: "Venkatesh", spouse: "Preethi", gen: 3, branch: "Laxmi Narayana", children: [
+                            { name: "Anshita", gen: 4, branch: "Laxmi Narayana" },
+                            { name: "Anvitha", gen: 4, branch: "Laxmi Narayana" }
+                        ]},
+                        { name: "Rajesh", spouse: "Sowmya", gen: 3, branch: "Laxmi Narayana", children: [
+                            { name: "Anvith", gen: 4, branch: "Laxmi Narayana" },
+                            { name: "Rian", gen: 4, branch: "Laxmi Narayana" }
+                        ]},
+                        { name: "Santhosh", spouse: "Swetha", gen: 3, branch: "Laxmi Narayana", children: [
+                            { name: "Adhya", gen: 4, branch: "Laxmi Narayana" },
+                            { name: "Samvedhya", gen: 4, branch: "Laxmi Narayana" }
+                        ]}
+                    ]
+                },
+                {
+                    name: "Vuriti Gopala Rao",
+                    spouse: "Vuriti Kannathalli",
+                    gen: 2,
+                    branch: "Gopala Rao",
+                    children: [
+                        { name: "VenkataRamana", spouse: "Rajeswari", gen: 3, branch: "Gopala Rao", children: [
+                            { name: "Pavan (Balu)", spouse: "Vandana Silpa", gen: 4, branch: "Gopala Rao", children: [
+                                { name: "Jashwitha Sri", gen: 5, branch: "Gopala Rao" }
+                            ]},
+                            { name: "Naveen", gen: 4, branch: "Gopala Rao" }
+                        ]},
+                        { name: "Prasada Rao", spouse: "Madhavi Latha", gen: 3, branch: "Gopala Rao", children: [
+                            { name: "Sai Dinesh", gen: 4, branch: "Gopala Rao" }
+                        ]},
+                        { name: "Sathyavathi (Lakshmi)", spouse: "Sadasivuni Sankara Rao (Alludu Garu)", gen: 3, branch: "Gopala Rao", children: [
+                            { name: "Navya (Chinni)", gen: 4, branch: "Gopala Rao" },
+                            { name: "Bharath", gen: 4, branch: "Gopala Rao" }
+                        ]},
+                        { name: "Surya Rao (Murali)", spouse: "Dhanuja (Dhana Lakshmi)", gen: 3, branch: "Gopala Rao", children: [
+                            { name: "Eswar (Sai)", gen: 4, branch: "Gopala Rao" },
+                            { name: "Tirumala Srinivas (Teja)", gen: 4, branch: "Gopala Rao" }
+                        ]},
+                        { name: "Tirumala (Sujatha)", spouse: "Balivada Rajeswara Rao (Alludu Garu)", gen: 3, branch: "Gopala Rao", children: [
+                            { name: "Sowmya", gen: 4, branch: "Gopala Rao" }
+                        ]},
+                        { name: "Srinivasa Rao", spouse: "Swarna Latha", gen: 3, branch: "Gopala Rao", children: [
+                            { name: "Varshini", gen: 4, branch: "Gopala Rao" },
+                            { name: "Dhanush", gen: 4, branch: "Gopala Rao" }
+                        ]}
+                    ]
+                }
+            ]
+        };
+
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        const svg = d3.select("#tree-container").append("svg")
+            .attr("width", width)
+            .attr("height", height)
+            .call(d3.zoom().on("zoom", (event) => g.attr("transform", event.transform)))
+            .append("g");
+
+        const g = svg.append("g").attr("transform", "translate(100, 100)");
+
+        const root = d3.hierarchy(familyData);
+        d3.tree().nodeSize([150, 200])(root);
+
+        g.selectAll(".link")
+            .data(root.links())
+            .enter().append("path")
+            .attr("class", "link")
+            .attr("d", d3.linkVertical().x(d => d.x).y(d => d.y));
+
+        const nodes = g.selectAll(".node")
+            .data(root.descendants())
+            .enter().append("g")
+            .attr("class", "node")
+            .attr("transform", d => `translate(${d.x}, ${d.y})`)
+            .on("click", (event, d) => {
+                document.getElementById('panel-content').innerHTML = `
+                    <h2 class="text-2xl">${d.data.name}</h2>
+                    <p>Generation: ${d.data.gen}</p>
+                    <p>Branch: ${d.data.branch}</p>
+                    ${d.data.spouse ? `<p>Spouse: ${d.data.spouse}</p>` : ''}
+                `;
+                document.getElementById('detail-panel').style.right = '0';
+            });
+
+        nodes.append("circle").attr("r", 10).attr("fill", d => d.data.branch === 'Laxmi Narayana' ? '#059669' : '#9f1239');
+        nodes.append("text").attr("dy", 25).attr("text-anchor", "middle").text(d => d.data.name).style("font-size", "12px");
+
+        document.getElementById('close-panel').onclick = () => document.getElementById('detail-panel').style.right = '-400px';
+    </script>
+</body>
+</html>
