@@ -1,149 +1,863 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
     <title>Uriti Family Tree</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Noto+Sans+Telugu:wght@500;600&display=swap" rel="stylesheet" />
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #fdfaf6; }
-        h1, h2 { font-family: 'Playfair Display', serif; }
-        .node circle { stroke-width: 2px; }
-        .link { fill: none; stroke: #d1d5db; stroke-width: 2px; }
-        .floating-toolbar { position: fixed; bottom: 20px; right: 20px; z-index: 50; }
-        .detail-panel { position: fixed; top: 0; right: -400px; width: 400px; height: 100%; background: white; box-shadow: -5px 0 15px rgba(0,0,0,0.1); z-index: 100; transition: right 0.3s ease; }
+      :root {
+        --bg: #edf2ea;
+        --bg-soft: #e2ebdf;
+        --card: #ffffff;
+        --card-soft: #f6f8f3;
+        --ink: #1c2a21;
+        --ink-soft: #4c5d50;
+        --line: #c3d2c0;
+        --line-strong: #8fae8c;
+        --accent: #2e5d43;
+        --accent-ink: #ffffff;
+        --gold: #a5761f;
+        --gold-soft: #f3e8cd;
+        --shadow: 0 1px 2px rgba(28, 42, 33, .06), 0 8px 24px rgba(28, 42, 33, .07);
+        --parents: #6d4c1f;
+        --root: #2e5d43;
+        --rajani: #b0512c;
+        --venkatesh: #1f7a6d;
+        --rajesh: #38618c;
+        --santhosh: #96690f;
+        --gopala: #704214;
+        --venkataramana: #93385a;
+        --prasada: #5b6abf;
+        --sathyavathi: #ad5f1d;
+        --surya: #5f7161;
+        --tirumala: #7c4d8f;
+        --srinivasa: #2f6f6a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101b14;
+          --bg-soft: #16241a;
+          --card: #1b2a20;
+          --card-soft: #223529;
+          --ink: #e9f0e7;
+          --ink-soft: #a9bda9;
+          --line: #33503c;
+          --line-strong: #5d8a68;
+          --accent: #7dbb96;
+          --accent-ink: #0f1c13;
+          --gold: #d9ab4a;
+          --gold-soft: #3a2f14;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.35);
+          --parents: #e3c07a;
+          --root: #7dbb96;
+          --rajani: #e08a63;
+          --venkatesh: #4fc4b2;
+          --rajesh: #84a9d4;
+          --santhosh: #d9ab4a;
+          --gopala: #d9a05b;
+          --venkataramana: #e08bb0;
+          --prasada: #9aa7e8;
+          --sathyavathi: #e8a05c;
+          --surya: #a9c0ab;
+          --tirumala: #c39bd8;
+          --srinivasa: #7fc4bd;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(1100px 480px at 85% -120px, var(--bg-soft), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      .telugu { font-family: "Noto Sans Telugu", "Source Sans 3", sans-serif; }
+
+      .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 18px 64px; }
+      .narrow { max-width: 880px; margin-left: auto; margin-right: auto; }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; padding: 10px 0 4px; }
+      .tree-mark { display: block; margin: 0 auto 10px; color: var(--accent); }
+      h1 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-weight: 800;
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.08;
+        margin: 0;
+        letter-spacing: .01em;
+      }
+      .subtitle-telugu {
+        font-size: clamp(1.05rem, 3.4vw, 1.3rem);
+        font-weight: 600;
+        color: var(--gold);
+        margin: 8px 0 0;
+      }
+      .rooted {
+        margin: 10px auto 0;
+        max-width: 34rem;
+        color: var(--ink-soft);
+        font-size: 1rem;
+      }
+      .rooted strong { color: var(--ink); }
+      .stats {
+        display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+        margin: 18px 0 0; padding: 0; list-style: none;
+      }
+      .stats li {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: 999px; padding: 6px 14px;
+        font-size: .92rem; font-weight: 600; color: var(--ink-soft);
+        box-shadow: var(--shadow);
+      }
+      .stats b { color: var(--ink); font-size: 1.02rem; margin-right: 4px; }
+
+      /* ---------- Toolbar ---------- */
+      .toolbar {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch;
+        margin: 26px 0 6px;
+      }
+      .search {
+        flex: 1 1 220px; display: flex; align-items: center; gap: 8px;
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: 12px; padding: 0 12px; box-shadow: var(--shadow);
+      }
+      .search svg { flex: none; color: var(--ink-soft); }
+      .search input {
+        flex: 1; min-width: 0; border: 0; background: transparent;
+        font: inherit; font-size: 1rem; color: var(--ink);
+        min-height: 44px; outline: none;
+      }
+      .search input::placeholder { color: var(--ink-soft); }
+      .toolbar .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      button.act {
+        font: inherit; font-weight: 700; font-size: .95rem;
+        border-radius: 12px; padding: 0 16px; min-height: 44px;
+        border: 1px solid var(--line); background: var(--card);
+        color: var(--ink); cursor: pointer; box-shadow: var(--shadow);
+      }
+      button.act.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      button.act:active { transform: translateY(1px); }
+      .search-note { min-height: 1.3em; margin: 8px 2px 0; font-size: .92rem; color: var(--ink-soft); }
+      .search-note b { color: var(--gold); }
+
+      .hint { margin: 12px 2px 0; font-size: .95rem; color: var(--ink-soft); }
+      .hint b { color: var(--ink); }
+
+      /* ---------- Tree viewport ---------- */
+      .tree-frame {
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background:
+          radial-gradient(var(--line) 1px, transparent 1.2px);
+        background-size: 22px 22px;
+        background-color: var(--card-soft);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .tree-bar {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        padding: 10px 12px;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      .tree-bar .tb-label { font-weight: 700; font-size: .92rem; color: var(--ink-soft); margin-right: auto; }
+      .zoom-btn {
+        font: inherit; font-weight: 700; font-size: .95rem;
+        min-width: 42px; min-height: 38px; padding: 0 12px;
+        border-radius: 10px; border: 1px solid var(--line);
+        background: var(--card-soft); color: var(--ink); cursor: pointer;
+      }
+      .zoom-btn:active { transform: translateY(1px); }
+      .zoom-level { font-weight: 700; font-size: .9rem; color: var(--ink-soft); min-width: 3.2em; text-align: center; }
+      .viewport {
+        overflow: auto;
+        max-height: 76vh;
+        cursor: grab;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      .viewport.dragging { cursor: grabbing; }
+      .sizer { position: relative; margin: 0 auto; }
+      .canvas {
+        position: absolute; top: 0; left: 0;
+        transform-origin: 0 0;
+        padding: 30px 34px 44px;
+        width: max-content;
+      }
+
+      /* ---------- Forest: the two brothers side by side ---------- */
+      .brothers-bar { text-align: center; margin-bottom: 26px; }
+      .brothers-pill {
+        display: inline-block;
+        background: var(--gold-soft); color: var(--ink);
+        border: 1px solid var(--gold); border-radius: 999px;
+        padding: 7px 18px; font-weight: 700; font-size: .95rem;
+        box-shadow: var(--shadow);
+      }
+      .brothers-pill .telugu { color: var(--gold); font-weight: 600; }
+      .forest {
+        display: flex; gap: 64px; justify-content: center; align-items: flex-start;
+      }
+
+      /* ---------- Tree structure ---------- */
+      .tnode {
+        display: flex; flex-direction: column; align-items: center;
+        position: relative;
+      }
+      .tchildren {
+        display: flex; justify-content: center; gap: 20px;
+        position: relative;
+        padding-top: 30px;
+      }
+      /* drop line from the parent card down to the horizontal bar */
+      .tchildren::before {
+        content: ""; position: absolute; top: 0; left: 50%;
+        transform: translateX(-50%);
+        width: 2px; height: 15px;
+        background: var(--line-strong);
+      }
+      .tchildren > .tnode::before {
+        /* vertical stub from the bar down to this child's card */
+        content: ""; position: absolute; top: -15px; left: 50%;
+        transform: translateX(-50%);
+        width: 2px; height: 15px;
+        background: var(--line-strong);
+      }
+      .tchildren > .tnode::after {
+        /* horizontal bar segment */
+        content: ""; position: absolute; top: -15px;
+        height: 2px; background: var(--line-strong);
+        left: -10px; right: -10px;
+      }
+      .tchildren > .tnode:first-child::after { left: 50%; right: -10px; }
+      .tchildren > .tnode:last-child::after { left: -10px; right: 50%; }
+      .tchildren > .tnode:only-child::after { display: none; }
+      .tchildren > .tnode:only-child::before { top: -30px; height: 30px; }
+
+      .tnode.collapsed > .tchildren { display: none; }
+
+      /* ---------- Cards ---------- */
+      .tcard {
+        position: relative;
+        background: var(--card);
+        border: 1.5px solid var(--branch, var(--accent));
+        border-top-width: 5px;
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 10px 12px 12px;
+        display: flex; flex-direction: column; align-items: center;
+        min-width: 128px;
+      }
+      .tcard.couple-card { min-width: 238px; }
+      .tcard.root-card { background: linear-gradient(180deg, var(--gold-soft), var(--card) 55%); }
+      .tcard.flash { outline: 3px solid var(--gold); outline-offset: 3px; }
+      .family-label {
+        font-size: .7rem; font-weight: 700;
+        letter-spacing: .09em; text-transform: uppercase;
+        color: var(--branch, var(--accent));
+        margin-bottom: 6px; text-align: center; white-space: nowrap;
+      }
+      .couple-row { display: flex; align-items: flex-start; gap: 4px; }
+      .person {
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        border: 0; background: transparent; font: inherit; text-align: center;
+        padding: 5px 6px; border-radius: 10px; cursor: pointer;
+        color: var(--ink); width: 100px;
+      }
+      .person:hover { background: var(--card-soft); }
+      .person:focus-visible, button.act:focus-visible, .zoom-btn:focus-visible, .toggle:focus-visible, .search input:focus-visible {
+        outline: 2px solid var(--gold); outline-offset: 2px;
+      }
+      .avatar {
+        flex: none; width: 44px; height: 44px; border-radius: 50%;
+        display: grid; place-items: center;
+        font-weight: 700; font-size: .98rem; letter-spacing: .02em;
+        color: #fff; background: var(--branch, var(--accent));
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,.35);
+      }
+      .avatar.spouse { background: transparent; color: var(--branch, var(--accent)); box-shadow: inset 0 0 0 2px var(--branch, var(--accent)); }
+      .p-name { font-weight: 700; font-size: .94rem; line-height: 1.18; display: block; }
+      .p-role { font-size: .74rem; color: var(--ink-soft); display: block; line-height: 1.25; }
+      .person.selected { background: var(--gold-soft); }
+      .person.match .avatar { box-shadow: 0 0 0 3px var(--gold), inset 0 0 0 2px rgba(255,255,255,.35); }
+      .person.match .p-name { color: var(--gold); }
+
+      .bond { flex: none; color: var(--gold); display: grid; place-items: center; padding-top: 14px; }
+
+      .toggle {
+        position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
+        z-index: 3;
+        min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px;
+        border: 2px solid var(--card);
+        background: var(--branch, var(--accent)); color: #fff;
+        font: inherit; font-weight: 800; font-size: .82rem; line-height: 1;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+        box-shadow: var(--shadow);
+      }
+      .toggle .t-count { font-size: .72rem; font-weight: 700; opacity: .9; }
+
+      .gen-row {
+        display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 12px;
+      }
+      .gen-row span {
+        font-size: .78rem; font-weight: 700; color: var(--ink-soft);
+        border: 1px dashed var(--line-strong); border-radius: 999px; padding: 3px 10px;
+        background: var(--card);
+      }
+
+      /* ---------- Detail panel ---------- */
+      .detail {
+        margin-top: 26px; background: var(--card); border: 1px solid var(--line);
+        border-left: 4px solid var(--gold); border-radius: 14px;
+        padding: 18px 20px; box-shadow: var(--shadow);
+      }
+      .detail h2 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.45rem; margin: 0 0 2px; font-weight: 700;
+      }
+      .detail .d-role { color: var(--gold); font-weight: 700; margin: 0 0 10px; }
+      .detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 22px; margin: 0; }
+      .detail dt { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+      .detail dd { margin: 2px 0 0; font-weight: 600; }
+      .detail .d-empty { color: var(--ink-soft); margin: 0; }
+      .path { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-weight: 600; }
+      .path .sep { color: var(--ink-soft); font-weight: 400; }
+
+      /* ---------- Legend / footer ---------- */
+      .legend {
+        margin-top: 26px; background: var(--card-soft); border: 1px dashed var(--line-strong);
+        border-radius: 14px; padding: 16px 20px;
+      }
+      .legend h3 { margin: 0 0 8px; font-size: 1rem; }
+      .legend p { margin: 6px 0; color: var(--ink-soft); font-size: .96rem; }
+      .legend b { color: var(--ink); }
+      footer { text-align: center; color: var(--ink-soft); font-size: .9rem; margin-top: 34px; }
+      footer .telugu { color: var(--gold); font-weight: 600; }
+
+      @media (max-width: 560px) {
+        .wrap { padding: 20px 10px 52px; }
+        .viewport { max-height: 72vh; }
+        .toolbar .btns { flex: 1; }
+        .toolbar .btns button { flex: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button.act, .zoom-btn { transition: none; }
+      }
     </style>
-</head>
-<body class="overflow-hidden">
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="narrow">
+        <header>
+          <svg class="tree-mark" width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 44V30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M24 30c0-6-4-8-9-9M24 30c0-6 4-8 9-9M24 26c0-5-2.5-7-6-8.5M24 26c0-5 2.5-7 6-8.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="24" cy="8" r="4.2" fill="currentColor"/>
+            <circle cx="13.5" cy="20" r="3.6" fill="currentColor"/>
+            <circle cx="34.5" cy="20" r="3.6" fill="currentColor"/>
+            <circle cx="17" cy="15.5" r="3" fill="currentColor" opacity=".65"/>
+            <circle cx="31" cy="15.5" r="3" fill="currentColor" opacity=".65"/>
+          </svg>
+          <h1>The Uriti Family Tree</h1>
+          <p class="subtitle-telugu telugu">ఉరిటి కుటుంబ వృక్షం</p>
+          <p class="rooted">Rooted in <strong>Venkata Swami</strong> &amp; <strong>Punyavathi</strong> — parents of the two brothers, <strong>Uriti Laxmi Narayana</strong> and <strong>Vuriti Gopala Rao</strong>. Their sons, grandchildren, great-grandchildren and great-great-grandchildren, all under one tree.</p>
+          <ul class="stats">
+            <li><b>49</b> members</li>
+            <li><b>5</b> generations</li>
+            <li><b>15</b> households</li>
+            <li><b>2</b> brothers</li>
+          </ul>
+        </header>
 
-    <header class="p-6 bg-white border-b border-gray-200">
-        <h1 class="text-3xl text-gray-800">Uriti Family Tree</h1>
-        <p class="text-gray-600">Venkata Swami & Punyavathi Family | Five Generations</p>
-    </header>
+        <div class="toolbar" role="search">
+          <label class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="search" placeholder="Find a family member…" aria-label="Find a family member" autocomplete="off" />
+          </label>
+          <div class="btns">
+            <button class="act primary" id="expandAll" type="button">Expand all</button>
+            <button class="act" id="collapseAll" type="button">Collapse</button>
+          </div>
+        </div>
+        <p class="search-note" id="searchNote" aria-live="polite"></p>
 
-    <div id="tree-container" class="w-full h-screen"></div>
+        <p class="hint">This is the full tree — <b>Venkata Swami &amp; Punyavathi</b> at the very top, their two sons branching out below them, then children and grandchildren joined by lines. <b>Drag</b> inside the tree to move around, use <b>+ / −</b> to zoom, and tap the <b>round button under any family card</b> to hide or show the branch below it. Tap any person for their details.</p>
+      </div>
 
-    <div class="floating-toolbar flex flex-col gap-2">
-        <button id="zoom-in" class="bg-white p-2 rounded shadow">+</button>
-        <button id="zoom-out" class="bg-white p-2 rounded shadow">-</button>
-        <button id="reset" class="bg-white p-2 rounded shadow">Reset</button>
-    </div>
+      <div class="tree-frame">
+        <div class="tree-bar">
+          <span class="tb-label">Family tree — Venkata Swami &amp; Punyavathi at the top, their two sons' families below</span>
+          <button class="zoom-btn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+          <span class="zoom-level" id="zoomLevel">100%</span>
+          <button class="zoom-btn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+          <button class="zoom-btn" id="zoomFit" type="button">Fit whole tree</button>
+        </div>
+        <div class="viewport" id="viewport">
+          <div class="sizer" id="sizer">
+            <div class="canvas" id="canvas">
+              <div class="brothers-bar">
+                <span class="brothers-pill">Parents · <span class="telugu">తల్లిదండ్రులు</span> — Venkata Swami &amp; Punyavathi, parents of Laxmi Narayana &amp; Gopala Rao</span>
+              </div>
+              <div id="tree"></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <div id="detail-panel" class="detail-panel p-6">
-        <button id="close-panel" class="mb-4 text-gray-500">Close</button>
-        <div id="panel-content"></div>
+      <div class="gen-row" aria-hidden="true">
+        <span>Generation 1 · Venkata Swami &amp; Punyavathi</span>
+        <span>Generation 2 · Their sons — the brothers &amp; their wives</span>
+        <span>Generation 3 · Grandchildren</span>
+        <span>Generation 4 · Great-grandchildren</span>
+        <span>Generation 5 · Great-great-grandchildren</span>
+      </div>
+
+      <div class="narrow">
+        <section class="detail" id="detail" aria-live="polite">
+          <p class="d-empty">No one selected yet — tap any name in the tree and their details will appear here.</p>
+        </section>
+
+        <aside class="legend">
+          <h3>Reading the relations</h3>
+          <p><b>Alludu Garu</b> <span class="telugu">(అల్లుడు గారు)</span> — the respectful Telugu word for a son-in-law: Muralidhar married Rajani, Chandu married Manvitha, Sadasivuni Sankara Rao married Sathyavathi (Lakshmi), and Balivada Rajeswara Rao married Tirumala (Sujatha).</p>
+          <p><b>Names in brackets</b> are the names the family uses every day: Pavan (Balu), Navya (Chinni), Surya Rao (Murali), Eswar (Sai), Tirumala Srinivas (Teja), Dhanuja (Dhana Lakshmi), Sathyavathi (Lakshmi) and Tirumala (Sujatha).</p>
+          <p><b>Two Sowmyas</b> — Sowmya, wife of Rajesh in the Laxmi Narayana family, and Sowmya, daughter of Tirumala (Sujatha) in the Gopala Rao family. Different people; the tree line under each name shows which family she belongs to.</p>
+          <p><b>Venkata Swami &amp; Punyavathi</b> — at the very top of the tree, the parents of both brothers: Laxmi Narayana and Gopala Rao. Every branch below comes down from them.</p>
+          <p><b>Baby Manvitha</b> — daughter of Manvitha &amp; Chandu, in the fifth generation of the tree.</p>
+          <p>On the Laxmi Narayana side, each coloured branch is one of his four children with Laxmi: <b>Rajani</b>, <b>Venkatesh</b>, <b>Rajesh</b> and <b>Santhosh</b>. On the Gopala Rao side, each branch is one of his six children with Kannathalli: <b>VenkataRamana</b>, <b>Prasada Rao</b>, <b>Sathyavathi (Lakshmi)</b>, <b>Surya Rao (Murali)</b>, <b>Tirumala (Sujatha)</b> and <b>Srinivasa Rao</b>.</p>
+        </aside>
+
+        <footer>
+          <p>Uriti Family · Venkata Swami &amp; Punyavathi, parents of Laxmi Narayana &amp; Gopala Rao · <span class="telugu">కుటుంబమే మన బలం</span> — family is our strength.</p>
+        </footer>
+      </div>
     </div>
 
     <script>
-        const familyData = {
-            name: "Venkata Swami & Punyavathi",
-            gen: 1,
-            branch: "Root",
+      // ---- Family data, exactly as given ----
+      var FAMILY = {
+        name: "Uriti Laxmi Narayana", role: "Son of Venkata Swami & Punyavathi · Brother of Gopala Rao", familyLabel: "Uriti Laxmi Narayana Family", branch: "root",
+        spouse: { name: "Uriti Laxmi", role: "Wife" },
+        children: [
+          {
+            name: "Rajani", role: "Daughter", familyLabel: "Rajani Family", branch: "rajani",
+            spouse: { name: "Muralidhar", role: "Alludu Garu · Son-in-law" },
             children: [
-                {
-                    name: "Uriti Laxmi Narayana",
-                    spouse: "Uriti Laxmi",
-                    gen: 2,
-                    branch: "Laxmi Narayana",
-                    children: [
-                        { name: "Rajani", spouse: "Muralidhar (Alludu Garu)", gen: 3, branch: "Laxmi Narayana", children: [
-                            { name: "Manvitha", spouse: "Chandu (Alludu Garu)", gen: 4, branch: "Laxmi Narayana", children: [
-                                { name: "Veda Vikyath", gen: 5, branch: "Laxmi Narayana" },
-                                { name: "Baby Manvitha", gen: 5, branch: "Laxmi Narayana" }
-                            ]},
-                            { name: "Charitha", gen: 4, branch: "Laxmi Narayana" }
-                        ]},
-                        { name: "Venkatesh", spouse: "Preethi", gen: 3, branch: "Laxmi Narayana", children: [
-                            { name: "Anshita", gen: 4, branch: "Laxmi Narayana" },
-                            { name: "Anvitha", gen: 4, branch: "Laxmi Narayana" }
-                        ]},
-                        { name: "Rajesh", spouse: "Sowmya", gen: 3, branch: "Laxmi Narayana", children: [
-                            { name: "Anvith", gen: 4, branch: "Laxmi Narayana" },
-                            { name: "Rian", gen: 4, branch: "Laxmi Narayana" }
-                        ]},
-                        { name: "Santhosh", spouse: "Swetha", gen: 3, branch: "Laxmi Narayana", children: [
-                            { name: "Adhya", gen: 4, branch: "Laxmi Narayana" },
-                            { name: "Samvedhya", gen: 4, branch: "Laxmi Narayana" }
-                        ]}
-                    ]
-                },
-                {
-                    name: "Vuriti Gopala Rao",
-                    spouse: "Vuriti Kannathalli",
-                    gen: 2,
-                    branch: "Gopala Rao",
-                    children: [
-                        { name: "VenkataRamana", spouse: "Rajeswari", gen: 3, branch: "Gopala Rao", children: [
-                            { name: "Pavan (Balu)", spouse: "Vandana Silpa", gen: 4, branch: "Gopala Rao", children: [
-                                { name: "Jashwitha Sri", gen: 5, branch: "Gopala Rao" }
-                            ]},
-                            { name: "Naveen", gen: 4, branch: "Gopala Rao" }
-                        ]},
-                        { name: "Prasada Rao", spouse: "Madhavi Latha", gen: 3, branch: "Gopala Rao", children: [
-                            { name: "Sai Dinesh", gen: 4, branch: "Gopala Rao" }
-                        ]},
-                        { name: "Sathyavathi (Lakshmi)", spouse: "Sadasivuni Sankara Rao (Alludu Garu)", gen: 3, branch: "Gopala Rao", children: [
-                            { name: "Navya (Chinni)", gen: 4, branch: "Gopala Rao" },
-                            { name: "Bharath", gen: 4, branch: "Gopala Rao" }
-                        ]},
-                        { name: "Surya Rao (Murali)", spouse: "Dhanuja (Dhana Lakshmi)", gen: 3, branch: "Gopala Rao", children: [
-                            { name: "Eswar (Sai)", gen: 4, branch: "Gopala Rao" },
-                            { name: "Tirumala Srinivas (Teja)", gen: 4, branch: "Gopala Rao" }
-                        ]},
-                        { name: "Tirumala (Sujatha)", spouse: "Balivada Rajeswara Rao (Alludu Garu)", gen: 3, branch: "Gopala Rao", children: [
-                            { name: "Sowmya", gen: 4, branch: "Gopala Rao" }
-                        ]},
-                        { name: "Srinivasa Rao", spouse: "Swarna Latha", gen: 3, branch: "Gopala Rao", children: [
-                            { name: "Varshini", gen: 4, branch: "Gopala Rao" },
-                            { name: "Dhanush", gen: 4, branch: "Gopala Rao" }
-                        ]}
-                    ]
-                }
+              {
+                name: "Manvitha", role: "Daughter", familyLabel: "Manvitha Family", branch: "rajani",
+                spouse: { name: "Chandu", role: "Alludu Garu · Son-in-law" },
+                children: [
+                  { name: "Veda Vikyath", role: "Son", branch: "rajani", children: [] },
+                  { name: "Baby Manvitha", role: "Daughter", branch: "rajani", children: [] }
+                ]
+              },
+              { name: "Charitha", role: "Daughter", branch: "rajani", children: [] }
             ]
+          },
+          {
+            name: "Venkatesh", role: "Son", familyLabel: "Venkatesh Family", branch: "venkatesh",
+            spouse: { name: "Preethi", role: "Wife" },
+            children: [
+              { name: "Anshita", role: "Daughter", branch: "venkatesh", children: [] },
+              { name: "Anvitha", role: "Daughter", branch: "venkatesh", children: [] }
+            ]
+          },
+          {
+            name: "Rajesh", role: "Son", familyLabel: "Rajesh Family", branch: "rajesh",
+            spouse: { name: "Sowmya", role: "Wife" },
+            children: [
+              { name: "Anvith", role: "Son", branch: "rajesh", children: [] },
+              { name: "Rian", role: "Son", branch: "rajesh", children: [] }
+            ]
+          },
+          {
+            name: "Santhosh", role: "Son", familyLabel: "Santhosh Family", branch: "santhosh",
+            spouse: { name: "Swetha", role: "Wife" },
+            children: [
+              { name: "Adhya", role: "Daughter", branch: "santhosh", children: [] },
+              { name: "Samvedhya", role: "Daughter", branch: "santhosh", children: [] }
+            ]
+          }
+        ]
+      };
+
+      // ---- Gopala Rao family, exactly as given (pedda family — Laxmi Narayana's brother) ----
+      var GOPALA_FAMILY = {
+        name: "Vuriti Gopala Rao", role: "Son of Venkata Swami & Punyavathi · Brother of Laxmi Narayana", familyLabel: "Vuriti Gopala Rao Family", branch: "gopala",
+        spouse: { name: "Vuriti Kannathalli", role: "Wife" },
+        children: [
+          {
+            name: "VenkataRamana", role: "Son", familyLabel: "VenkataRamana Family", branch: "venkataramana",
+            spouse: { name: "Rajeswari", role: "Wife" },
+            children: [
+              {
+                name: "Pavan (Balu)", role: "Son", familyLabel: "Pavan (Balu) Family", branch: "venkataramana",
+                spouse: { name: "Vandana Silpa", role: "Wife" },
+                children: [
+                  { name: "Jashwitha Sri", role: "Daughter", branch: "venkataramana", children: [] }
+                ]
+              },
+              { name: "Naveen", role: "Son", branch: "venkataramana", children: [] }
+            ]
+          },
+          {
+            name: "Prasada Rao", role: "Son", familyLabel: "Prasada Rao Family", branch: "prasada",
+            spouse: { name: "Madhavi Latha", role: "Wife" },
+            children: [
+              { name: "Sai Dinesh", role: "Son", branch: "prasada", children: [] }
+            ]
+          },
+          {
+            name: "Sathyavathi (Lakshmi)", role: "Daughter", familyLabel: "Sathyavathi (Lakshmi) Family", branch: "sathyavathi",
+            spouse: { name: "Sadasivuni Sankara Rao", role: "Alludu Garu · Son-in-law" },
+            children: [
+              { name: "Navya (Chinni)", role: "Daughter", branch: "sathyavathi", children: [] },
+              { name: "Bharath", role: "Son", branch: "sathyavathi", children: [] }
+            ]
+          },
+          {
+            name: "Surya Rao (Murali)", role: "Son", familyLabel: "Surya Rao (Murali) Family", branch: "surya",
+            spouse: { name: "Dhanuja (Dhana Lakshmi)", role: "Wife" },
+            children: [
+              { name: "Eswar (Sai)", role: "Son", branch: "surya", children: [] },
+              { name: "Tirumala Srinivas (Teja)", role: "Son", branch: "surya", children: [] }
+            ]
+          },
+          {
+            name: "Tirumala (Sujatha)", role: "Daughter", familyLabel: "Tirumala (Sujatha) Family", branch: "tirumala",
+            spouse: { name: "Balivada Rajeswara Rao", role: "Alludu Garu · Son-in-law" },
+            children: [
+              { name: "Sowmya", role: "Daughter", branch: "tirumala", children: [] }
+            ]
+          },
+          {
+            name: "Srinivasa Rao", role: "Son", familyLabel: "Srinivasa Rao Family", branch: "srinivasa",
+            spouse: { name: "Swarna Latha", role: "Wife" },
+            children: [
+              { name: "Varshini", role: "Daughter", branch: "srinivasa", children: [] },
+              { name: "Dhanush", role: "Son", branch: "srinivasa", children: [] }
+            ]
+          }
+        ]
+      };
+
+      // ---- Parents of the two brothers, as given ----
+      var ROOT_FAMILY = {
+        name: "Venkata Swami", role: "Father of Laxmi Narayana & Gopala Rao", familyLabel: "Venkata Swami Family", branch: "parents",
+        spouse: { name: "Punyavathi", role: "Wife · Mother of Laxmi Narayana & Gopala Rao" },
+        children: [FAMILY, GOPALA_FAMILY]
+      };
+
+      var BRANCH_VAR = { parents: "var(--parents)", root: "var(--root)", rajani: "var(--rajani)", venkatesh: "var(--venkatesh)", rajesh: "var(--rajesh)", santhosh: "var(--santhosh)", gopala: "var(--gopala)", venkataramana: "var(--venkataramana)", prasada: "var(--prasada)", sathyavathi: "var(--sathyavathi)", surya: "var(--surya)", tirumala: "var(--tirumala)", srinivasa: "var(--srinivasa)" };
+      var BRANCH_NAME = { parents: "Venkata Swami family", root: "Laxmi Narayana family", rajani: "Rajani branch", venkatesh: "Venkatesh branch", rajesh: "Rajesh branch", santhosh: "Santhosh branch", gopala: "Gopala Rao family", venkataramana: "VenkataRamana branch", prasada: "Prasada Rao branch", sathyavathi: "Sathyavathi (Lakshmi) branch", surya: "Surya Rao (Murali) branch", tirumala: "Tirumala (Sujatha) branch", srinivasa: "Srinivasa Rao branch" };
+      var GEN_WORD = ["", "Generation 1", "Generation 2", "Generation 3", "Generation 4", "Generation 5"];
+
+      var people = {};
+      var nextId = 0;
+
+      function initials(name) {
+        var clean = name.replace(/\(.*?\)/g, "").replace(/^(Uriti|Vuriti)\s+/i, "").trim();
+        var parts = clean.split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+      }
+
+      function descendantCount(node) {
+        var n = 0;
+        (node.children || []).forEach(function (c) {
+          n += 1 + (c.spouse ? 1 : 0) + descendantCount(c);
+        });
+        return n;
+      }
+
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+
+      var BOND_SVG = '<svg width="20" height="13" viewBox="0 0 22 14" fill="none" aria-hidden="true"><circle cx="8" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8"/><circle cx="14" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8"/></svg>';
+
+      function personButton(person, node, generation, pathNames, isSpouse) {
+        var id = "p" + (++nextId);
+        var btn = el("button", "person");
+        btn.type = "button";
+        btn.dataset.pid = id;
+        var av = el("span", "avatar" + (isSpouse ? " spouse" : ""), initials(person.name));
+        av.setAttribute("aria-hidden", "true");
+        var txt = el("span");
+        txt.appendChild(el("span", "p-name", person.name));
+        txt.appendChild(el("span", "p-role", person.role));
+        btn.appendChild(av);
+        btn.appendChild(txt);
+
+        people[id] = {
+          name: person.name,
+          role: person.role,
+          generation: generation,
+          branch: node.branch,
+          path: pathNames.slice(),
+          spouseName: isSpouse ? node.name : (node.spouse ? node.spouse.name : null),
+          childNames: (node.children || []).map(function (c) { return c.name; }),
+          familyLabel: node.familyLabel || null,
+          el: btn
         };
+        btn.addEventListener("click", function () { selectPerson(id); });
+        return btn;
+      }
 
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+      function renderUnit(node, generation, pathNames) {
+        var unit = el("div", "tnode");
+        unit.style.setProperty("--branch", BRANCH_VAR[node.branch] || "var(--accent)");
 
-        const svg = d3.select("#tree-container").append("svg")
-            .attr("width", width)
-            .attr("height", height)
-            .call(d3.zoom().on("zoom", (event) => g.attr("transform", event.transform)))
-            .append("g");
+        var kids = node.children || [];
+        var card = el("div", "tcard" + (node.spouse ? " couple-card" : "") + (generation === 1 ? " root-card" : ""));
 
-        const g = svg.append("g").attr("transform", "translate(100, 100)");
+        if (node.familyLabel) {
+          card.appendChild(el("div", "family-label", node.familyLabel));
+        }
 
-        const root = d3.hierarchy(familyData);
-        d3.tree().nodeSize([150, 200])(root);
+        var myPath = pathNames.concat([node.name]);
+        var row = el("div", "couple-row");
+        row.appendChild(personButton(node, node, generation, myPath, false));
+        if (node.spouse) {
+          var bond = el("span", "bond");
+          bond.innerHTML = BOND_SVG;
+          row.appendChild(bond);
+          row.appendChild(personButton(node.spouse, node, generation, myPath, true));
+        }
+        card.appendChild(row);
 
-        g.selectAll(".link")
-            .data(root.links())
-            .enter().append("path")
-            .attr("class", "link")
-            .attr("d", d3.linkVertical().x(d => d.x).y(d => d.y));
+        if (kids.length) {
+          var total = descendantCount(node);
+          var toggle = el("button", "toggle");
+          toggle.type = "button";
+          toggle.setAttribute("aria-expanded", "true");
+          toggle.setAttribute("aria-label", "Hide or show the family below " + node.name + " (" + total + " people)");
+          var sym = el("span", null, "−");
+          sym.className = "t-sym";
+          var cnt = el("span", "t-count", String(total));
+          toggle.appendChild(sym);
+          toggle.appendChild(cnt);
+          toggle.addEventListener("click", function () {
+            var nowCollapsed = unit.classList.toggle("collapsed");
+            toggle.setAttribute("aria-expanded", nowCollapsed ? "false" : "true");
+            sym.textContent = nowCollapsed ? "+" : "−";
+            requestLayout();
+          });
+          card.appendChild(toggle);
+        }
+        unit.appendChild(card);
 
-        const nodes = g.selectAll(".node")
-            .data(root.descendants())
-            .enter().append("g")
-            .attr("class", "node")
-            .attr("transform", d => `translate(${d.x}, ${d.y})`)
-            .on("click", (event, d) => {
-                document.getElementById('panel-content').innerHTML = `
-                    <h2 class="text-2xl">${d.data.name}</h2>
-                    <p>Generation: ${d.data.gen}</p>
-                    <p>Branch: ${d.data.branch}</p>
-                    ${d.data.spouse ? `<p>Spouse: ${d.data.spouse}</p>` : ''}
-                `;
-                document.getElementById('detail-panel').style.right = '0';
-            });
+        if (kids.length) {
+          var wrap = el("div", "tchildren");
+          kids.forEach(function (child) {
+            wrap.appendChild(renderUnit(child, generation + 1, myPath));
+          });
+          unit.appendChild(wrap);
+        }
+        return unit;
+      }
 
-        nodes.append("circle").attr("r", 10).attr("fill", d => d.data.branch === 'Laxmi Narayana' ? '#059669' : '#9f1239');
-        nodes.append("text").attr("dy", 25).attr("text-anchor", "middle").text(d => d.data.name).style("font-size", "12px");
+      var treeEl = document.getElementById("tree");
+      treeEl.classList.add("forest");
+      treeEl.appendChild(renderUnit(ROOT_FAMILY, 1, []));
 
-        document.getElementById('close-panel').onclick = () => document.getElementById('detail-panel').style.right = '-400px';
+      // ---- Zoom / pan layout ----
+      var viewport = document.getElementById("viewport");
+      var sizer = document.getElementById("sizer");
+      var canvas = document.getElementById("canvas");
+      var zoomLevel = document.getElementById("zoomLevel");
+      var scale = 1;
+
+      function naturalSize() {
+        return { w: canvas.offsetWidth, h: canvas.offsetHeight };
+      }
+      function applyZoom(keepCenter) {
+        var cx = 0, cy = 0;
+        if (keepCenter) {
+          cx = (viewport.scrollLeft + viewport.clientWidth / 2) / scale;
+          cy = (viewport.scrollTop + viewport.clientHeight / 2) / scale;
+        }
+        var n = naturalSize();
+        canvas.style.transform = "scale(" + scale + ")";
+        sizer.style.width = (n.w * scale) + "px";
+        sizer.style.height = (n.h * scale) + "px";
+        zoomLevel.textContent = Math.round(scale * 100) + "%";
+        if (keepCenter) {
+          viewport.scrollLeft = cx * scale - viewport.clientWidth / 2;
+          viewport.scrollTop = cy * scale - viewport.clientHeight / 2;
+        }
+      }
+      function requestLayout() {
+        // After expand/collapse the natural size changes; re-apply off the next frame.
+        requestAnimationFrame(function () { applyZoom(false); });
+      }
+      function fitTree() {
+        var n = naturalSize();
+        var avail = viewport.clientWidth - 8;
+        var s = avail / n.w;
+        scale = Math.max(0.18, Math.min(1, s));
+        applyZoom(false);
+        viewport.scrollLeft = Math.max(0, (n.w * scale - viewport.clientWidth) / 2);
+        viewport.scrollTop = 0;
+      }
+      document.getElementById("zoomIn").addEventListener("click", function () {
+        scale = Math.min(1.6, Math.round((scale + 0.15) * 100) / 100);
+        applyZoom(true);
+      });
+      document.getElementById("zoomOut").addEventListener("click", function () {
+        scale = Math.max(0.18, Math.round((scale - 0.15) * 100) / 100);
+        applyZoom(true);
+      });
+      document.getElementById("zoomFit").addEventListener("click", fitTree);
+
+      // Drag to pan (only when the drag starts on empty canvas, not on a button)
+      var drag = null;
+      viewport.addEventListener("pointerdown", function (e) {
+        if (e.target.closest("button")) return;
+        drag = { x: e.clientX, y: e.clientY, sl: viewport.scrollLeft, st: viewport.scrollTop, moved: false };
+      });
+      viewport.addEventListener("pointermove", function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 4) {
+          drag.moved = true;
+          viewport.classList.add("dragging");
+        }
+        if (drag.moved) {
+          viewport.scrollLeft = drag.sl - dx;
+          viewport.scrollTop = drag.st - dy;
+        }
+      });
+      function endDrag() { drag = null; viewport.classList.remove("dragging"); }
+      viewport.addEventListener("pointerup", endDrag);
+      viewport.addEventListener("pointercancel", endDrag);
+      viewport.addEventListener("pointerleave", endDrag);
+
+      // ---- Detail panel ----
+      var detail = document.getElementById("detail");
+      var selectedBtn = null;
+
+      function selectPerson(id) {
+        var info = people[id];
+        if (!info) return;
+        if (selectedBtn) selectedBtn.classList.remove("selected");
+        selectedBtn = info.el;
+        selectedBtn.classList.add("selected");
+
+        detail.innerHTML = "";
+        detail.appendChild(el("h2", null, info.name));
+        detail.appendChild(el("p", "d-role", info.role + " · " + (GEN_WORD[info.generation] || "")));
+
+        var dl = el("dl");
+        function row(term, valueNode) {
+          var d = el("div");
+          d.appendChild(el("dt", null, term));
+          var dd = el("dd");
+          if (typeof valueNode === "string") dd.textContent = valueNode; else dd.appendChild(valueNode);
+          d.appendChild(dd);
+          dl.appendChild(d);
+        }
+        var pathSpan = el("span", "path");
+        info.path.forEach(function (n, i) {
+          if (i) { var s = el("span", "sep", "›"); pathSpan.appendChild(s); }
+          pathSpan.appendChild(document.createTextNode(n));
+        });
+        row("Line in the tree", pathSpan);
+        row("Branch", BRANCH_NAME[info.branch] || "—");
+        if (info.familyLabel) row("Household", info.familyLabel);
+        if (info.spouseName) row("Married to", info.spouseName);
+        if (info.childNames.length) row("Children", info.childNames.join(", "));
+        detail.appendChild(dl);
+        detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+
+      // ---- Expand / collapse all ----
+      function setAll(collapsed) {
+        document.querySelectorAll(".tnode").forEach(function (u) {
+          if (!u.querySelector(":scope > .tchildren")) return;
+          u.classList.toggle("collapsed", collapsed);
+          var t = u.querySelector(":scope > .tcard .toggle");
+          if (t) {
+            t.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            var sym = t.querySelector(".t-sym");
+            if (sym) sym.textContent = collapsed ? "+" : "−";
+          }
+        });
+        requestLayout();
+      }
+      document.getElementById("expandAll").addEventListener("click", function () { setAll(false); });
+      document.getElementById("collapseAll").addEventListener("click", function () {
+        setAll(true);
+        // Keep the parents' root open so the two brothers stay visible.
+        treeEl.querySelectorAll(":scope > .tnode").forEach(function (rootUnit) {
+          rootUnit.classList.remove("collapsed");
+          var t = rootUnit.querySelector(":scope > .tcard .toggle");
+          if (t) {
+            t.setAttribute("aria-expanded", "true");
+            var sym = t.querySelector(".t-sym");
+            if (sym) sym.textContent = "−";
+          }
+        });
+        requestLayout();
+      });
+
+      // ---- Search ----
+      var searchInput = document.getElementById("searchInput");
+      var searchNote = document.getElementById("searchNote");
+      searchInput.addEventListener("input", function () {
+        var q = searchInput.value.trim().toLowerCase();
+        Object.keys(people).forEach(function (id) { people[id].el.classList.remove("match"); });
+        if (!q) { searchNote.textContent = ""; return; }
+        var hits = [];
+        Object.keys(people).forEach(function (id) {
+          if (people[id].name.toLowerCase().indexOf(q) !== -1) hits.push(people[id]);
+        });
+        if (!hits.length) {
+          searchNote.innerHTML = "No match for <b></b> — try a first name.";
+          searchNote.querySelector("b").textContent = "“" + searchInput.value.trim() + "”";
+          return;
+        }
+        setAll(false);
+        hits.forEach(function (h) { h.el.classList.add("match"); });
+        searchNote.innerHTML = "";
+        searchNote.appendChild(document.createTextNode(
+          hits.length + (hits.length === 1 ? " match" : " matches") + ": " +
+          hits.map(function (h) { return h.name; }).join(", ") + " — highlighted in the tree."
+        ));
+        // Pan the viewport so the first match is centred in the tree view.
+        requestAnimationFrame(function () {
+          var target = hits[0].el;
+          var cRect = canvas.getBoundingClientRect();
+          var tRect = target.getBoundingClientRect();
+          var cx = (tRect.left + tRect.width / 2 - cRect.left) / scale;
+          var cy = (tRect.top + tRect.height / 2 - cRect.top) / scale;
+          viewport.scrollLeft = cx * scale - viewport.clientWidth / 2;
+          viewport.scrollTop = cy * scale - viewport.clientHeight / 2;
+          var card = target.closest(".tcard");
+          if (card) {
+            card.classList.add("flash");
+            setTimeout(function () { card.classList.remove("flash"); }, 1600);
+          }
+        });
+      });
+
+      // ---- Initial layout: fit the whole tree on small screens, full size on large ----
+      window.addEventListener("load", function () { fitTree(); });
+      if (document.readyState === "complete") fitTree();
+      else requestAnimationFrame(function () { fitTree(); });
     </script>
-</body>
+  </body>
 </html>
