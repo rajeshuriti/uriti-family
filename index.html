@@ -257,8 +257,9 @@
         padding: 10px 12px 12px;
         display: flex; flex-direction: column; align-items: center;
         min-width: 128px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
       }
-      .tcard.couple-card { min-width: 238px; }
+      .tcard:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(28, 42, 33, 0.15); }
       .tcard.root-card { background: linear-gradient(180deg, var(--gold-soft), var(--card) 55%); }
       .tcard.flash { outline: 3px solid var(--gold); outline-offset: 3px; }
       .family-label {
@@ -320,6 +321,7 @@
         margin-top: 26px; background: var(--card); border: 1px solid var(--line);
         border-left: 4px solid var(--gold); border-radius: 14px;
         padding: 18px 20px; box-shadow: var(--shadow);
+        position: relative;
       }
       .detail h2 {
         font-family: "Playfair Display", Georgia, serif;
@@ -333,22 +335,93 @@
       .path { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-weight: 600; }
       .path .sep { color: var(--ink-soft); font-weight: 400; }
 
-      /* ---------- Legend / footer ---------- */
-      .legend {
-        margin-top: 26px; background: var(--card-soft); border: 1px dashed var(--line-strong);
-        border-radius: 14px; padding: 16px 20px;
+      /* Detail close button (mobile only) */
+      .detail-close {
+        display: none;
       }
-      .legend h3 { margin: 0 0 8px; font-size: 1rem; }
-      .legend p { margin: 6px 0; color: var(--ink-soft); font-size: .96rem; }
-      .legend b { color: var(--ink); }
-      footer { text-align: center; color: var(--ink-soft); font-size: .9rem; margin-top: 34px; }
+
+      /* ---------- Footer ---------- */
+      footer { text-align: center; color: var(--ink-soft); font-size: .9rem; margin-top: 34px; padding: 16px; }
       footer .telugu { color: var(--gold); font-weight: 600; }
+      footer a { color: var(--accent); text-decoration: none; }
+
+      /* Responsive detail panel for mobile */
+      @media (max-width: 560px) {
+        .detail { 
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          width: auto;
+          height: auto;
+          border-radius: 0;
+          border-left: 0;
+          border-top-left-radius: 18px;
+          border-top-right-radius: 18px;
+          margin: 0;
+          box-shadow: 0 -5px 20px rgba(0,0,0,0.2);
+          transform: translateY(100%);
+          transition: transform 0.3s ease;
+          overflow-y: auto;
+          padding-top: 56px;
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .detail.open {
+          transform: translateY(0);
+        }
+        .detail dl {
+          grid-template-columns: 1fr;
+        }
+        .detail-close {
+          position: absolute;
+          top: 16px;
+          right: 16px;
+          background: none;
+          border: none;
+          font-size: 28px;
+          color: var(--ink-soft);
+          cursor: pointer;
+          width: 32px;
+          height: 32px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          transition: all 0.2s ease;
+          touch-action: manipulation;
+          z-index: 10;
+        }
+        .detail-close:hover {
+          background: var(--card-soft);
+          color: var(--ink);
+        }
+        .detail-close:focus-visible {
+          outline: 2px solid var(--gold);
+          outline-offset: 2px;
+        }
+      }
 
       @media (max-width: 560px) {
         .wrap { padding: 20px 10px 52px; }
         .viewport { max-height: 72vh; }
         .toolbar .btns { flex: 1; }
         .toolbar .btns button { flex: 1; }
+        .tcard { min-width: 90px; }
+        .tcard.couple-card { min-width: 180px; }
+        .tchildren { gap: 10px; }
+        .avatar { width: 32px; height: 32px; font-size: 0.8rem; }
+        .p-name { font-size: 0.8rem; }
+        .p-role { font-size: 0.65rem; }
+      }
+      @media (max-width: 400px) {
+        .tcard { min-width: 80px; padding: 8px 10px; }
+        .tcard.couple-card { min-width: 160px; }
+        .avatar { width: 28px; height: 28px; font-size: 0.7rem; }
+        .person { width: 80px; }
+        .forest { gap: 32px; }
+        .tchildren { gap: 8px; }
       }
       @media (prefers-reduced-motion: reduce) {
         button.act, .zoom-btn { transition: none; }
@@ -424,14 +497,9 @@
 
       <div class="narrow">
         <section class="detail" id="detail" aria-live="polite">
+          <button class="detail-close" id="detailClose" aria-label="Close details">×</button>
           <p class="d-empty">No one selected yet — tap any name in the tree and their details will appear here.</p>
         </section>
-
-        <aside class="legend">
-          <h3>Reading the relations</h3>
-          <p><b>Alludu Garu</b> <span class="telugu">(అల్లుడు గారు)</span> — the respectful Telugu word for a son-in-law.</p>
-          <p><b>Names in brackets</b> are nicknames used by the family.</p>
-        </aside>
 
         <footer>
           <p>Uriti Family · Venkata Swami &amp; Punyavathi, parents of Laxmi Narayana &amp; Gopala Rao · <span class="telugu">కుటుంబమే మన బలం</span> — family is our strength.</p>
@@ -744,6 +812,7 @@
 
       // ---- Detail panel ----
       var detail = document.getElementById("detail");
+      var detailClose = document.getElementById("detailClose");
       var selectedBtn = null;
 
       function selectPerson(id) {
@@ -778,6 +847,24 @@
         if (info.childNames.length) row("Children", info.childNames.join(", "));
         detail.appendChild(dl);
         detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        // Show close button and open mobile panel
+        if (detailClose) detailClose.style.display = "block";
+        detail.classList.add("open");
+      }
+
+      // ---- Close detail panel ----
+      if (detailClose) {
+        detailClose.addEventListener("click", function() {
+          detail.classList.remove("open");
+          detailClose.style.display = "none";
+        });
+        // Close on outside click (when clicking the empty area)
+        detail.addEventListener("click", function(e) {
+          if (e.target === detail || e.target === detail.querySelector("p.d-empty")) {
+            detail.classList.remove("open");
+            detailClose.style.display = "none";
+          }
+        });
       }
 
       // ---- Expand / collapse all ----
